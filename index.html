@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Transparency Demo</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #334155;
+            --success: #10b981;
+            --error: #ef4444;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border);
+        }
+
+        header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .mode-selector {
+            display: flex;
+            background-color: var(--bg-color);
+            padding: 0.25rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .mode-option {
+            flex: 1;
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+
+        .mode-option.active {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        #result-area {
+            margin-top: 2rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.95rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #result-area.visible {
+            opacity: 1;
+        }
+
+        .status-rejected {
+            color: var(--error);
+            font-weight: 600;
+        }
+
+        .status-accepted {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .explanation {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ATS Transparency Demo</h1>
+        <p class="subtitle">Exploring the trade-off between performance and explainability</p>
+    </header>
+
+    <div class="mode-selector">
+        <div class="mode-option active" onclick="setMode('blackbox')" id="mode-blackbox">
+            Black Box Mode
+        </div>
+        <div class="mode-option" onclick="setMode('transparent')" id="mode-transparent">
+            Transparent Mode
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="gpa">GPA (0.0 - 4.0)</label>
+        <input type="number" id="gpa" min="0" max="4" step="0.1" placeholder="e.g. 3.2">
+    </div>
+
+    <div class="form-group">
+        <label for="experience">Years of Experience</label>
+        <input type="number" id="experience" min="0" step="0.5" placeholder="e.g. 2.5">
+    </div>
+
+    <button onclick="submitApplication()" id="submit-btn">Submit Application</button>
+
+    <div id="result-area">
+        <span class="placeholder" style="color: var(--text-secondary)">Result will appear here</span>
+    </div>
+</div>
+
+<script>
+    let currentMode = 'blackbox';
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('mode-blackbox').classList.toggle('active', mode === 'blackbox');
+        document.getElementById('mode-transparent').classList.toggle('active', mode === 'transparent');
+        
+        // Clear previous results
+        const resultArea = document.getElementById('result-area');
+        resultArea.classList.remove('visible');
+        setTimeout(() => {
+            resultArea.innerHTML = '<span class="placeholder" style="color: var(--text-secondary)">Result will appear here</span>';
+            resultArea.classList.add('visible');
+        }, 300);
+    }
+
+    function submitApplication() {
+        const gpa = parseFloat(document.getElementById('gpa').value);
+        const experience = parseFloat(document.getElementById('experience').value);
+        const resultArea = document.getElementById('result-area');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (isNaN(gpa) || isNaN(experience)) {
+            alert("Please enter valid numbers for GPA and Experience.");
+            return;
+        }
+
+        // Disable button during processing
+        submitBtn.disabled = true;
+        
+        if (currentMode === 'transparent') {
+            // Show loading spinner for Transparent Mode
+            resultArea.innerHTML = '<div class="spinner"></div>';
+            resultArea.classList.add('visible');
+
+            setTimeout(() => {
+                processApplication(gpa, experience);
+                submitBtn.disabled = false;
+            }, 2000); // 2-second artificial delay
+        } else {
+            // Instant for Black Box Mode
+            processApplication(gpa, experience);
+            submitBtn.disabled = false;
+        }
+    }
+
+    function processApplication(gpa, experience) {
+        const resultArea = document.getElementById('result-area');
+        const thresholdGPA = 3.0;
+        const thresholdExp = 3.0;
+        
+        let isAccepted = true;
+        let rejectionReason = "";
+
+        if (gpa < thresholdGPA) {
+            isAccepted = false;
+            rejectionReason = `Your GPA (${gpa}) is below the ${thresholdGPA} threshold.`;
+        } else if (experience < thresholdExp) {
+            isAccepted = false;
+            rejectionReason = `Your experience (${experience} years) is below the minimum required (${thresholdExp} years).`;
+        }
+
+        let htmlContent = "";
+
+        if (currentMode === 'blackbox') {
+            if (isAccepted) {
+                htmlContent = `<div><div class="status-accepted">ACCEPTED</div></div>`;
+            } else {
+                // Generate a random "score" to look algorithmic but opaque
+                const randomScore = (Math.random() * 0.5).toFixed(2); 
+                htmlContent = `<div><div class="status-rejected">REJECTED</div><div class="explanation">Score: ${randomScore}</div></div>`;
+            }
+        } else {
+            // Transparent Mode
+            if (isAccepted) {
+                htmlContent = `<div><div class="status-accepted">ACCEPTED</div><div class="explanation">You meet all criteria.</div></div>`;
+            } else {
+                htmlContent = `<div><div class="status-rejected">REJECTED</div><div class="explanation">${rejectionReason}</div></div>`;
+            }
+        }
+
+        resultArea.innerHTML = htmlContent;
+        resultArea.classList.add('visible');
+    }
+</script>
+
+</body>
+</html>
